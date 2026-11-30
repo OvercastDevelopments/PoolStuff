@@ -18,8 +18,16 @@ test.describe("Services page", () => {
     ).toBeVisible();
   });
 
-  test("closing CTA links to contact form", async ({ page }) => {
-    await page.getByRole("link", { name: /request a proposal/i }).click();
-    await expect(page).toHaveURL(/\/contact/);
+  test("lists the service centres and the fit-out panel", async ({ page }) => {
+    // The closing "Request a Proposal" CTA was deleted in Nov 2026 at the
+    // client's request, so this checks the panels that remain instead.
+    for (const heading of [
+      /Dolphin Pool Robot Service Centre/i,
+      /Lovibond Service Centre/i,
+      /Commercial Aquatics Pool Fit Outs/i,
+      /Accessibility Service Centre/i,
+    ]) {
+      await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+    }
   });
 });

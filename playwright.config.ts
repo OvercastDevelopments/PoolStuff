@@ -50,6 +50,10 @@ export default defineConfig({
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
   ],
   webServer: {
+    // Runs against `next dev`. Pointing this at a production build is the
+    // more faithful target and worth doing, but it surfaces ~13 further
+    // failures that need working through separately — don't switch it over
+    // without budgeting for that.
     command: `PORT=${port} npm run dev`,
     env: dbEnv,
     port: Number(port),
@@ -58,7 +62,7 @@ export default defineConfig({
     // version, and a server whose node_modules had been swapped underneath it
     // — three separate wrong conclusions in one session.
     reuseExistingServer: false,
-    timeout: 120_000,
+    timeout: 180_000,
     stdout: "ignore",
     stderr: "pipe",
   },

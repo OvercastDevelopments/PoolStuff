@@ -42,6 +42,40 @@ const redirects = async () => [
   { source: "/index.php", destination: "/", permanent: true },
 ];
 
+/**
+ * Baseline security headers. Only HSTS was present before (set by Vercel).
+ *
+ * The CSP is Report-Only on purpose: this site renders inline styles from
+ * Next and loads product images from Vercel Blob, so an enforcing policy
+ * needs to be verified page by page before it is switched on. Report-Only
+ * surfaces violations in the browser console without breaking anything.
+ */
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+  },
+  {
+    key: "Content-Security-Policy-Report-Only",
+    value: [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline'",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob: https://*.public.blob.vercel-storage.com",
+      "font-src 'self' data:",
+      "connect-src 'self'",
+      "frame-ancestors 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+    ].join("; "),
+  },
+];
+
+const headers = async () => [{ source: "/:path*", headers: securityHeaders }];
+
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
@@ -54,6 +88,7 @@ const nextConfig: NextConfig = {
     },
   },
   redirects,
+  headers,
 };
 
 export default nextConfig;

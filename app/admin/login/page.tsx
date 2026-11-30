@@ -3,7 +3,11 @@ import { redirect } from "next/navigation";
 import { signIn } from "../../../auth";
 import { AuthError } from "next-auth";
 
-export const metadata = { title: "Admin Login — PoolStuff" };
+export const metadata = {
+  title: "Admin Login — PoolStuff",
+  // Keep the admin sign-in out of search results.
+  robots: { index: false, follow: false },
+};
 
 export default async function LoginPage({
   searchParams,

@@ -60,7 +60,7 @@ export default function HeroSlider() {
             onClick={() => setIndex(i)}
             aria-label={`Go to slide ${i + 1}`}
             aria-current={i === index}
-            className="px-1 py-3 group"
+            className="px-2 py-3 group"
           >
             {/* The dot stays small; the padding above gives it a tappable box. */}
             <span

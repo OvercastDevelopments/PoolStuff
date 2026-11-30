@@ -10,8 +10,9 @@ test.describe("Home page", () => {
       page.getByRole("heading", { name: /commercial pool expertise/i, level: 1 }),
     ).toBeVisible();
     await expect(page.getByRole("link", { name: /view products/i })).toBeVisible();
-    // "Request a Proposal" appears in both the hero and the closing CTA
-    await expect(page.getByRole("link", { name: /request a proposal/i }).first()).toBeVisible();
+    // Renamed from "Request a Proposal" in Nov 2026; the closing CTA was removed,
+    // so the hero is the only one left.
+    await expect(page.getByRole("link", { name: /request a quote/i })).toBeVisible();
   });
 
   test("hero search bar takes the user to /products with a query", async ({ page }) => {
@@ -26,10 +27,12 @@ test.describe("Home page", () => {
     await expect(
       page.getByRole("heading", { name: /suppliers of the world/i }),
     ).toBeVisible();
-    // The brand strip renders 6 logo images
+    // Scoped to the brand strip: "Lovibond" also matches a featured product
+    // image further down the page, which trips strict mode.
+    const strip = page.getByRole("heading", { name: /suppliers of the world/i }).locator("..");
     const brandNames = ["ANTI Wave", "Empex Water Toys", "Lovibond", "Maytronics", "Para Mobility", "SR Smith"];
     for (const name of brandNames) {
-      await expect(page.getByRole("img", { name })).toBeVisible();
+      await expect(strip.getByRole("img", { name, exact: true })).toBeVisible();
     }
   });
 

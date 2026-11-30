@@ -18,12 +18,13 @@ test.describe("Products catalog", () => {
     await search.fill("dolphin");
     // Filter counter updates once state settles (uses fancy quotes around the query)
     await expect(page.getByText(/matching\s+.dolphin/i)).toBeVisible();
-    // Every visible card should mention "dolphin"
-    const headings = page.locator('a[href^="/product/"] h3');
-    const count = await headings.count();
+    // The search matches the blurb as well as the name, so assert on the whole
+    // card. WAVE 100 legitimately matches: its blurb reads "the Dolphin Wave 100".
+    const cards = page.locator('a[href^="/product/"]');
+    const count = await cards.count();
     expect(count).toBeGreaterThan(0);
     for (let i = 0; i < count; i++) {
-      await expect(headings.nth(i)).toContainText(/dolphin/i);
+      await expect(cards.nth(i)).toContainText(/dolphin/i);
     }
   });
 
