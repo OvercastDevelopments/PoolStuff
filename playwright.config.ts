@@ -53,7 +53,11 @@ export default defineConfig({
     command: `PORT=${port} npm run dev`,
     env: dbEnv,
     port: Number(port),
-    reuseExistingServer: !process.env.CI,
+    // Always start a fresh server. Reusing whatever happens to be on the port
+    // silently ran the suite against the wrong database, the wrong Next
+    // version, and a server whose node_modules had been swapped underneath it
+    // — three separate wrong conclusions in one session.
+    reuseExistingServer: false,
     timeout: 120_000,
     stdout: "ignore",
     stderr: "pipe",
