@@ -15,50 +15,62 @@ import bcrypt from "bcryptjs";
  * the whole suite unrunnable and reset production credentials for tests that
  * never needed a database at all.
  */
+/**
+ * The production Neon endpoint. Matching it exactly beats guessing from the
+ * branch name: Neon names endpoints randomly, so the dev branch's host
+ * ("ep-royal-mountain-a7lalohu") contains no "dev" at all, and an earlier
+ * heuristic version of this check would have refused it.
+ */
+const PRODUCTION_ENDPOINT = "ep-noisy-grass-a76hg8kv";
+
 function assertSafeDatabase() {
   if (process.env.ALLOW_PROD_DB_TESTS === "1") return;
 
   const url = process.env.DATABASE_URL ?? process.env.POSTGRES_PRISMA_URL ?? "";
-  const looksLikeTestDb = /\b(dev|test|staging|preview|localhost|127\.0\.0\.1)\b/i.test(url);
 
-  if (!looksLikeTestDb) {
+  if (!url) {
+    throw new Error(
+      "No DATABASE_URL is set, so this cannot tell which database it would " +
+        "write to. Create .env.test from .env.test.example.",
+    );
+  }
+
+  if (url.includes(PRODUCTION_ENDPOINT)) {
     throw new Error(
       [
         "",
-        "Refusing to run the admin specs against this database.",
+        "Refusing to run the admin specs against PRODUCTION.",
         "",
-        "They reset the admin password and create, edit and delete real",
-        "products. DATABASE_URL does not look like a dev or test database,",
-        "so this would very likely hit production.",
+        `DATABASE_URL points at ${PRODUCTION_ENDPOINT}, the live database.`,
+        "These specs reset the admin password and create, edit and delete",
+        "real products. This already reset the live admin password once.",
         "",
-        "  1. Point DATABASE_URL at a Neon dev branch (preferred), or",
-        "  2. ALLOW_PROD_DB_TESTS=1 npx playwright test   (you are on your own)",
-        "",
-        "The site specs need none of this and run without it.",
+        "Put the Neon dev branch connection string in .env.test",
+        "(see .env.test.example). The site specs need none of this.",
         "",
       ].join("\n"),
     );
   }
 }
 
-let done: Promise<void> | undefined;
-
-export function resetAdmin(): Promise<void> {
-  // Memoised: the admin specs call this from beforeEach, but it only needs to
-  // happen once per run.
-  done ??= (async () => {
-    assertSafeDatabase();
-    const prisma = new PrismaClient();
-    try {
-      const passwordHash = await bcrypt.hash("password", 10);
-      await prisma.user.upsert({
-        where: { username: "admin" },
-        update: { passwordHash, mustChangePassword: false },
-        create: { username: "admin", passwordHash, mustChangePassword: false },
-      });
-    } finally {
-      await prisma.$disconnect();
-    }
-  })();
-  return done;
+/**
+ * Deliberately NOT memoised. password.spec.ts changes the admin password
+ * through the UI and relies on its afterEach calling this to put it back; if
+ * this only ran once per process that restore would be a no-op and every
+ * later admin spec would fail to log in. (It did — the whole suite caught it
+ * the first time it ran end to end.)
+ */
+export async function resetAdmin(): Promise<void> {
+  assertSafeDatabase();
+  const prisma = new PrismaClient();
+  try {
+    const passwordHash = await bcrypt.hash("password", 10);
+    await prisma.user.upsert({
+      where: { username: "admin" },
+      update: { passwordHash, mustChangePassword: false },
+      create: { username: "admin", passwordHash, mustChangePassword: false },
+    });
+  } finally {
+    await prisma.$disconnect();
+  }
 }
