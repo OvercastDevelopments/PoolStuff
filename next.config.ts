@@ -77,6 +77,11 @@ const securityHeaders = [
 const headers = async () => [{ source: "/:path*", headers: securityHeaders }];
 
 const nextConfig: NextConfig = {
+  // Playwright drives the dev server over 127.0.0.1 while Next serves on
+  // localhost. Next 16 treats that as cross-origin and blocks /_next/hmr and
+  // the client chunks, so nothing hydrates and every interactive test fails
+  // while the markup still looks correct. Dev only; no effect on production.
+  allowedDevOrigins: ["127.0.0.1", "localhost"],
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "**.public.blob.vercel-storage.com" },
