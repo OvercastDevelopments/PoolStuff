@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import ProductsCatalog, { type Product } from "./ProductsCatalog";
-import { prisma } from "@/app/lib/prisma";
+import { getCatalog } from "@/app/lib/catalog";
 import type { OrderMode } from "@/app/lib/productOrder";
 
 export const metadata: Metadata = {
@@ -12,19 +12,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function ProductsPage() {
-  const [rows, categoryRows] = await Promise.all([
-    prisma.product.findMany({
-      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-      include: {
-        category: { select: { name: true } },
-        subcategory: { select: { name: true } },
-      },
-    }),
-    prisma.category.findMany({
-      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-      select: { name: true, productOrder: true },
-    }),
-  ]);
+  const [rows, categoryRows] = await getCatalog();
 
   const products: Product[] = rows.map((r) => ({
     id: r.id,

@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import NavProducts from "./NavProducts";
 import { asset } from "../lib/asset";
-import { prisma } from "../lib/prisma";
+import { getNavCategories } from "../lib/catalog";
 
 const desktopLinks = [
   { href: "/", label: "Home" },
@@ -23,13 +23,11 @@ const mobileLinks = [
 
 async function fetchCategories() {
   try {
-    return await prisma.category.findMany({
-      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-      select: { name: true, slug: true },
-    });
+    return await getNavCategories();
   } catch {
-    // DB unreachable (e.g. Neon cold start during build) — render the nav
-    // without categories rather than failing the whole page.
+    // DB unreachable (cold start, or the compute quota exhausted) — render the
+    // nav without categories rather than failing the whole page. Failures are
+    // not cached, so the next request retries.
     return [];
   }
 }

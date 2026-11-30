@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { prisma } from "@/app/lib/prisma";
+import { getNewProducts } from "@/app/lib/catalog";
 
 function firstSentence(text: string): string {
   const match = text.match(/^.*?[.!?](?=\s|$)/);
@@ -16,13 +16,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function NewProductsPage() {
-  const rows = await prisma.product.findMany({
-    where: { isNew: true },
-    orderBy: [{ updatedAt: "desc" }, { name: "asc" }],
-    include: {
-      category: { select: { name: true } },
-    },
-  });
+  const rows = await getNewProducts();
 
   return (
     <>

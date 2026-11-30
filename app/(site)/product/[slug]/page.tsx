@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { prisma } from "@/app/lib/prisma";
+import { getProductBySlug, getRelatedProducts } from "@/app/lib/catalog";
 
 type Params = { slug: string };
 
@@ -12,10 +12,7 @@ export async function generateMetadata({
   params: Promise<Params>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const product = await prisma.product.findUnique({
-    where: { slug },
-    include: { category: { select: { name: true } } },
-  });
+  const product = await getProductBySlug(slug);
   if (!product) return { title: "Product — PoolStuff" };
   return {
     title: `${product.name} — PoolStuff`,
@@ -30,25 +27,11 @@ export default async function ProductDetailPage({
 }) {
   const { slug } = await params;
 
-  const product = await prisma.product.findUnique({
-    where: { slug },
-    include: {
-      category: { select: { name: true, slug: true } },
-      subcategory: { select: { name: true } },
-    },
-  });
+  const product = await getProductBySlug(slug);
 
   if (!product) notFound();
 
-  const related = await prisma.product.findMany({
-    where: {
-      categoryId: product.categoryId,
-      NOT: { id: product.id },
-    },
-    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-    take: 3,
-    include: { category: { select: { name: true } } },
-  });
+  const related = await getRelatedProducts(product.categoryId, product.id);
 
   return (
     <>

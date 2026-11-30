@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { prisma } from "@/app/lib/prisma";
+import { getCategoryBySlug } from "@/app/lib/catalog";
 
 type Params = { slug: string };
 
@@ -11,7 +11,7 @@ export async function generateMetadata({
   params: Promise<Params>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const category = await prisma.category.findUnique({ where: { slug } });
+  const category = await getCategoryBySlug(slug);
   if (!category) return { title: "Category — PoolStuff" };
   return {
     title: `${category.name} — PoolStuff`,
@@ -26,14 +26,7 @@ export default async function CategoryLandingPage({
 }) {
   const { slug } = await params;
 
-  const category = await prisma.category.findUnique({
-    where: { slug },
-    include: {
-      subcategories: {
-        orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-      },
-    },
-  });
+  const category = await getCategoryBySlug(slug);
 
   if (!category) notFound();
 

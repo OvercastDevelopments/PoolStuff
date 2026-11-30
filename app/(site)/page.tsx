@@ -3,7 +3,7 @@ import Image from "next/image";
 import HeroSlider from "@/app/components/HeroSlider";
 import HeroSearch from "@/app/components/HeroSearch";
 import BrandStrip from "@/app/components/BrandStrip";
-import { prisma } from "@/app/lib/prisma";
+import { getFeaturedProducts } from "@/app/lib/catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -18,10 +18,7 @@ const FEATURED = [
 
 async function fetchFeatured() {
   try {
-    const rows = await prisma.product.findMany({
-      where: { slug: { in: FEATURED.map((f) => f.slug) } },
-      select: { name: true, slug: true, blurb: true, imageUrl: true },
-    });
+    const rows = await getFeaturedProducts(FEATURED.map((f) => f.slug));
     // findMany ignores the order of the `in` list, so restore the intended one.
     // A product that has been renamed or deleted simply drops out.
     return FEATURED.flatMap((f) => {

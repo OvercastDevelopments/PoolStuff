@@ -1,9 +1,10 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "../../lib/prisma";
 import { deleteImage, uploadImage as uploadToBlob } from "../../lib/blob";
+import { CATALOG_TAG } from "../../lib/catalog";
 
 const slugify = (s: string) =>
   s
@@ -56,6 +57,7 @@ export async function createProduct(formData: FormData) {
     },
   });
 
+  updateTag(CATALOG_TAG);
   revalidatePath("/products");
   revalidatePath("/new-products");
   redirect("/admin/products?saved=create");
@@ -104,6 +106,7 @@ export async function updateProduct(id: string, formData: FormData) {
     },
   });
 
+  updateTag(CATALOG_TAG);
   revalidatePath("/products");
   revalidatePath("/new-products");
   redirect("/admin/products?saved=update");
@@ -114,6 +117,7 @@ export async function deleteProduct(id: string) {
   if (!current) return;
   if (current.imageUrl) await deleteImage(current.imageUrl);
   await prisma.product.delete({ where: { id } });
+  updateTag(CATALOG_TAG);
   revalidatePath("/products");
   revalidatePath("/new-products");
   revalidatePath("/admin/products");

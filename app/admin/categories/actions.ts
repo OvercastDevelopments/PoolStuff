@@ -1,9 +1,10 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "../../lib/prisma";
 import { isOrderMode } from "../../lib/productOrder";
+import { CATALOG_TAG } from "../../lib/catalog";
 
 const slugify = (s: string) =>
   s
@@ -39,6 +40,9 @@ async function ensureUniqueSubSlug(categoryId: string, name: string, existingId?
 }
 
 function invalidate() {
+  // Drops every cached catalog query at once (app/lib/catalog.ts), so an edit
+  // shows on the site immediately instead of waiting out the cache window.
+  updateTag(CATALOG_TAG);
   revalidatePath("/products");
   revalidatePath("/new-products");
   revalidatePath("/admin/categories");
