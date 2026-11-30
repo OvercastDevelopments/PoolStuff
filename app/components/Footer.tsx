@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PhoneLink from "./PhoneLink";
 import Image from "next/image";
 import { asset } from "../lib/asset";
 
@@ -46,8 +47,18 @@ export default function Footer() {
               <div>Botany, Manukau 2163</div>
             </div>
             <div className="space-y-0.5">
-              <div>Ph: <a href="tel:+6492747406" className="hover:text-sky-400 inline-block py-1.5">09 274-7406</a></div>
-              <div>Mob: <a href="tel:+64275012513" className="hover:text-sky-400 inline-block py-1.5">027 501-2513</a></div>
+              <div>
+                Ph:{" "}
+                <PhoneLink tel="+6492747406" linkClassName="hover:text-sky-400 inline-block py-1.5">
+                  09 274-7406
+                </PhoneLink>
+              </div>
+              <div>
+                Mob:{" "}
+                <PhoneLink tel="+64275012513" linkClassName="hover:text-sky-400 inline-block py-1.5">
+                  027 501-2513
+                </PhoneLink>
+              </div>
             </div>
           </address>
         </div>

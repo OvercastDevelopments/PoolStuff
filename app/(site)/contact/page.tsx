@@ -1,9 +1,20 @@
 import type { Metadata } from "next";
+import PhoneLink from "@/app/components/PhoneLink";
+import PhoneCallout from "@/app/components/PhoneCallout";
 
 export const metadata: Metadata = {
   title: "Contact — PoolStuff",
   description: "Contact PoolStuff for equipment quotes, new and retrofit commercial aquatic fit outs, equipment service and repairs, and compliance support.",
 };
+
+const ENQUIRY_EMAIL = "info@poolstuff.co.nz";
+// Pre-fills the subject so enquiries are identifiable in the inbox and can be
+// filtered on. The space is percent-encoded because a raw space breaks the
+// mailto in some mail clients.
+const ENQUIRY_MAILTO = `mailto:${ENQUIRY_EMAIL}?subject=PoolStuff%20Enquiry`;
+
+const CARD =
+  "flex items-start gap-4 bg-white rounded-2xl border border-sky-100 p-6 sm:p-7";
 
 export default function ContactPage() {
   return (
@@ -37,8 +48,15 @@ export default function ContactPage() {
           <div>
             <h3 className="font-bold text-slate-900">Call us</h3>
             <p className="text-slate-600 mt-1">
-              Ph: <a href="tel:+6492747406" className="hover:text-sky-600">09 274-7406</a><br />
-              Mob: <a href="tel:+64275012513" className="hover:text-sky-600">027 501-2513</a>
+              Ph:{" "}
+              <PhoneLink tel="+6492747406" linkClassName="hover:text-sky-600">
+                09 274-7406
+              </PhoneLink>
+              <br />
+              Mob:{" "}
+              <PhoneLink tel="+64275012513" linkClassName="hover:text-sky-600">
+                027 501-2513
+              </PhoneLink>
             </p>
           </div>
           <div>
@@ -50,116 +68,42 @@ export default function ContactPage() {
           </div>
         </div>
 
-        <form className="md:col-span-2 bg-white rounded-2xl border border-sky-100 p-8 space-y-5">
-          {/* The form has no action or submit handler yet, so sending would
-              silently do nothing. Until it is wired up, the notice and the
-              disabled button below point people at the phone instead.
-              To re-enable: delete this notice, and remove `disabled` and the
-              disabled styling from the submit button. */}
-          <div
-            role="status"
-            className="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-4 py-3 text-sm"
-          >
-            <strong className="font-semibold">This form isn&apos;t accepting messages yet.</strong>{" "}
-            Please call us on{" "}
-            <a href="tel:+6492747406" className="font-semibold underline underline-offset-2">09 274-7406</a>{" "}
-            or{" "}
-            <a href="tel:+64275012513" className="font-semibold underline underline-offset-2">027 501-2513</a>{" "}
-            and we&apos;ll help you straight away.
-          </div>
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="name" className="block text-sm font-semibold text-slate-700 mb-1">Name</label>
-              <input
-                id="name"
-                name="name"
-                type="text"
-                required
-                className="w-full rounded-lg border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-sky-500"
-              />
-            </div>
-            <div>
-              <label htmlFor="email" className="block text-sm font-semibold text-slate-700 mb-1">Email</label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                required
-                className="w-full rounded-lg border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-sky-500"
-              />
-            </div>
-          </div>
-          <div>
-            <label htmlFor="phone" className="block text-sm font-semibold text-slate-700 mb-1">Phone (optional)</label>
-            <input
-              id="phone"
-              name="phone"
-              type="tel"
-              className="w-full rounded-lg border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-sky-500"
-            />
-          </div>
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="company" className="block text-sm font-semibold text-slate-700 mb-1">Company / Facility</label>
-              <input
-                id="company"
-                name="company"
-                type="text"
-                className="w-full rounded-lg border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-sky-500"
-              />
-            </div>
-            <div>
-              <label htmlFor="facility-type" className="block text-sm font-semibold text-slate-700 mb-1">Facility type</label>
-              <select
-                id="facility-type"
-                name="facility-type"
-                className="w-full rounded-lg border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-sky-500"
-              >
-                <option>Aquatic Centre</option>
-                <option>Swim School</option>
-                <option>School / University Pool</option>
-                <option>Retirement Village</option>
-                <option>Fitness Centre Pool</option>
-                <option>Parks &amp; Rec</option>
-                <option>Hotel</option>
-              </select>
-            </div>
-          </div>
-          <div>
-            <label htmlFor="topic" className="block text-sm font-semibold text-slate-700 mb-1">What can we help with?</label>
-            <select
-              id="topic"
-              name="topic"
-              className="w-full rounded-lg border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-sky-500"
+        <div className="md:col-span-2">
+          <h2 className="text-2xl font-bold text-slate-900">Get in touch</h2>
+          <p className="mt-2 text-slate-600">
+            Email us your enquiry or give us a call — whichever suits you.
+          </p>
+
+          <div className="mt-6 space-y-4">
+            <a
+              href={ENQUIRY_MAILTO}
+              className={`${CARD} hover:border-sky-300 hover:shadow-md transition`}
             >
-              <option>Product or Equipment quote</option>
-              <option>New commercial aquatic fit out.</option>
-              <option>Retrofit commercial aquatic fit out.</option>
-              <option>Equipment Service or repair</option>
-              <option>Compliance / inspection support</option>
-              <option>Something else</option>
-            </select>
+              <span
+                aria-hidden="true"
+                className="shrink-0 grid place-items-center size-11 rounded-xl bg-sky-50 text-sky-700"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="size-5">
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <path d="m3.5 6.5 8.5 6 8.5-6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold uppercase tracking-wider text-cyan-700">
+                  Email us
+                </span>
+                <span className="block mt-1 text-xl sm:text-2xl font-bold text-slate-900 break-words">
+                  {ENQUIRY_EMAIL}
+                </span>
+                <span className="block mt-1 text-sm text-slate-600">
+                  Opens your email app with the subject already filled in
+                </span>
+              </span>
+            </a>
+
+            <PhoneCallout tel="+6492747406" display="09 274-7406" />
           </div>
-          <div>
-            <label htmlFor="message" className="block text-sm font-semibold text-slate-700 mb-1">Message</label>
-            <textarea
-              id="message"
-              name="message"
-              rows={5}
-              required
-              className="w-full rounded-lg border border-slate-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-sky-500"
-            />
-          </div>
-          <button
-            type="submit"
-            disabled
-            aria-disabled="true"
-            title="This form isn't accepting messages yet — please call us instead"
-            className="bg-slate-200 text-slate-500 px-8 py-3 rounded-full font-semibold cursor-not-allowed"
-          >
-            Send Message
-          </button>
-        </form>
+        </div>
       </section>
     </>
   );
