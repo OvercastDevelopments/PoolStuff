@@ -1,5 +1,47 @@
 import type { NextConfig } from "next";
 
+/**
+ * Redirects for the two sites that lived here before this one.
+ *
+ * Until August 2026 the site was Joomla under /ps/, and before that a
+ * VirtueMart shop under /mycart/. Those URLs are still indexed by Google but
+ * now 404, so the traffic is lost. These rules hand each old path to its
+ * nearest equivalent.
+ *
+ * The exact old URL list could not be recovered: the Wayback Machine has no
+ * captures of /ps/, and the old host now answers 421 for the domain, so it
+ * cannot be crawled. The specific rules below come from the paths observed
+ * while the Joomla site was still up; everything else falls through to a
+ * catch-all. Google Search Console would give the definitive list of old URLs
+ * still receiving traffic — worth narrowing these once it is available.
+ *
+ * Order matters: Next uses the first match, so specific paths come before the
+ * catch-alls. `permanent: true` issues a 308, which Google treats as a 301.
+ */
+const redirects = async () => [
+  // --- Joomla site: known pages ---
+  { source: "/ps/index.php/about-us", destination: "/about", permanent: true },
+  { source: "/ps/index.php/contact-us", destination: "/contact", permanent: true },
+  { source: "/ps/index.php/services", destination: "/services", permanent: true },
+  { source: "/ps/index.php/e-catalogues", destination: "/products", permanent: true },
+  { source: "/ps/index.php/our-products", destination: "/products", permanent: true },
+
+  // Individual product/category pages: the old slugs do not match the current
+  // category slugs, so these land on the full catalog rather than guessing.
+  { source: "/ps/index.php/our-products/:path*", destination: "/products", permanent: true },
+
+  // --- Joomla site: anything else ---
+  { source: "/ps/index.php/:path*", destination: "/", permanent: true },
+  { source: "/ps/index.php", destination: "/", permanent: true },
+  { source: "/ps/:path*", destination: "/", permanent: true },
+  { source: "/ps", destination: "/", permanent: true },
+
+  // --- The older VirtueMart shop ---
+  { source: "/mycart/:path*", destination: "/products", permanent: true },
+  { source: "/commitment.php", destination: "/about", permanent: true },
+  { source: "/index.php", destination: "/", permanent: true },
+];
+
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
@@ -11,6 +53,7 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "10mb",
     },
   },
+  redirects,
 };
 
 export default nextConfig;

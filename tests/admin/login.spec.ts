@@ -1,4 +1,11 @@
 import { test, expect } from "@playwright/test";
+import { resetAdmin } from "../helpers/reset-admin";
+
+// These sign in with a known password, so the admin user has to be in a known
+// state — and that reset is guarded against production. See reset-admin.ts.
+test.beforeEach(async () => {
+  await resetAdmin();
+});
 
 test.describe("Admin login", () => {
   test("shows the login form and back-to-site link", async ({ page }) => {

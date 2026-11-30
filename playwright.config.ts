@@ -10,7 +10,6 @@ export default defineConfig({
   reporter: [["list"]],
   timeout: 30_000,
   expect: { timeout: 5_000 },
-  globalSetup: require.resolve("./tests/global-setup.ts"),
   use: {
     baseURL,
     trace: "retain-on-failure",
